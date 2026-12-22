@@ -95,3 +95,83 @@ microsoft-fabric-powerbi-sales-analytics/
 Successfully configured the Microsoft Fabric Environment and created an empty Lakehouse ready for data ingestion
 
 - ![SalesLakehouse Workspace](./screenshots/Lakehouse_Workspace_screenshot.png)
+
+# Assignment 2
+- On top of the screen chose `Get data` -> `New Dataflow Gen2` and named it as OnlineSalesDataflow.
+- Selected `Import from a Power Query template` and choose ContosoSales.pqt
+- Selected the `DimDate`  then `Configure connection` ,  under Authentication kind chose **Anonymous** -> **Connect**
+- In `DimDate` changed the column type of `DateKey` to **Date/time**. In the Change column type window chose `Replace Current`
+- Checked the Data destination at the right bottom. It should be **Lakehouse** with update method **Replace**
+- Removed the **Data destination** of `FactOnlineSales`
+- Clicked + -> Lakehouse, kept **New table** -> **Next**
+- Turned off `Use automatic settings`. Changed `Update method` into `Append` -> **Save settings**
+- On home tab selected Save & run.
+
+# Ingested tables into Lakehouse
+
+- ![Ingested tables](./screenshots/Lakehouse_ingested_tables.png)
+
+
+### SQL Data Validation
+
+- Opened the SQL analytics endpoint of `SalesLakehouse`.
+- Created a new SQL query to validate the row counts of the six analytical tables.
+- Used `COUNT(*)` and `UNION ALL` to retrieve the total number of records for each table.
+
+
+```sql
+SELECT 'DimCustomer' AS TableName, COUNT(*) AS TotalRows
+FROM dbo.DimCustomer
+UNION ALL
+SELECT 'DimDate', COUNT(*)
+FROM dbo.DimDate
+UNION ALL
+SELECT 'DimEmployee', COUNT(*)
+FROM dbo.DimEmployee
+UNION ALL
+SELECT 'DimProduct', COUNT(*)
+FROM dbo.DimProduct
+UNION ALL
+SELECT 'DimStore', COUNT(*)
+FROM dbo.DimStore
+UNION ALL
+SELECT 'FactOnlineSales', COUNT(*)
+FROM dbo.FactOnlineSales;
+```
+
+
+| Table | Row Count |
+|---|---:|
+| DimCustomer | 18,869 |
+| DimDate | 1,826 |
+| DimEmployee | 293 |
+| DimProduct | 2,517 |
+| DimStore | 307 |
+| FactOnlineSales | 6,750,000 |
+| **Total** | **6,773,812** |
+
+
+### Data Quality Validation
+
+- Validated the uniqueness of `OnlineSalesKey` in the `FactOnlineSales` table.
+- Used `COUNT(*)` and `COUNT(DISTINCT OnlineSalesKey)` to identify potential duplicate records.
+- Confirmed that all sales transaction keys were unique and non-null.
+
+
+```sql
+SELECT
+    COUNT(*) AS TotalRows,
+    COUNT(DISTINCT OnlineSalesKey) AS UniqueSalesKeys,
+    COUNT(*) - COUNT(DISTINCT OnlineSalesKey) AS DuplicateRows
+FROM dbo.FactOnlineSales;
+```
+
+
+| Validation Metric | Result |
+|---|---:|
+| Total sales records | 6,750,000 |
+| Unique sales keys | 6,750,000 |
+| Duplicate records | 0 |
+
+
+
