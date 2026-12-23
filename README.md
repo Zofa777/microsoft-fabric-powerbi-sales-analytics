@@ -148,8 +148,6 @@ FROM dbo.FactOnlineSales;
 | DimProduct | 2,517 |
 | DimStore | 307 |
 | FactOnlineSales | 6,750,000 |
-| **Total** | **6,773,812** |
-
 
 ### Data Quality Validation
 
@@ -175,3 +173,47 @@ FROM dbo.FactOnlineSales;
 
 
 
+
+# Assignment 3
+
+## Create a dataflow on a daily basis and send email in case of fail
+
+1. Navigated to the existing project and clicked **New item** -> **Pipeline** and named it **SalesPipeline** and clicked **Create**
+
+2. Inside of created **SalesPipeline** selected **Pipeline activity** -> **Dataflow**. Under the **General** gave it `OnlineSalesActivity` name. In **Settings** selected `OnlineSalesDataflow`
+
+3. On the **Activites tab** added **Office365 Outlook** activity. Under **General** gave it **Mail on failure** name.
+
+4. Clicked **Settings** -> inside of **To** -> wrote my email. **Subject** -> **Pipeline failure**. In **Body**, selected **View in expression builder** and paste:
+
+``` text 
+@concat(
+    'Pipeline: '
+    , pipeline().Pipeline
+    , '<br>'
+    , 'Workspace: '
+    , pipeline().DataFactory
+    , '<br>'
+    , 'Time: '
+    , utcnow()
+) 
+```
+5. Dragged the **On fail** ('X') from OnlineSalesActivity Dataflow to **Mail on failure**
+6. ON the **Home tab**, selected **Schedule** -> **Failure notifications** -> my email. Selected **Schedules** -> **Repeat** = **Daily**, **Time of day** = 12:00 AM and Saved
+7. Selected **Run** -> **Save and run** and waited until it succeeded (it mat take up to several minutes)
+
+### Pipeline Execution Results
+
+- **Pipeline status:** Succeeded
+- **Dataflow activity status:** Succeeded
+- **Execution duration:** 2 minutes and 44 seconds
+- **Failure notification:** Not triggered, as expected
+
+![SalesPipeline_successful_run](./screenshots/SalesPipeline_successful_run.png)
+
+
+### Schedule Management
+
+Disabled the daily pipeline schedule after successful validation
+to prevent repeated fact table ingestion, potential duplicate
+records, and unnecessary Fabric capacity consumption.
