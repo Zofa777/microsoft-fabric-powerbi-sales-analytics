@@ -217,3 +217,130 @@ FROM dbo.FactOnlineSales;
 Disabled the daily pipeline schedule after successful validation
 to prevent repeated fact table ingestion, potential duplicate
 records, and unnecessary Fabric capacity consumption.
+
+
+# Assignment 4 — Semantic Modeling and Power BI Report Development
+
+### Goal: Build a star schema semantic model and develop an interactive Power BI report
+
+### 4.1 Semantic Model Creation
+
+- Opened `SalesLakehouse` and selected **New semantic model** from the Home tab.
+- Created a semantic model named `SalesModel`.
+- Expanded the `dbo` schema and selected the following tables:
+  - `DimCustomer`
+  - `DimDate`
+  - `DimEmployee`
+  - `DimProduct`
+  - `DimStore`
+  - `FactOnlineSales`
+
+### 4.2 Table Relationships
+
+Established relationships between the fact and dimension tables.
+
+| From | To | Cardinality | Cross-filter direction |
+|---|---|---|---|
+| FactOnlineSales[CustomerKey] | DimCustomer[CustomerKey] | Many-to-one (*:1) | Single |
+| FactOnlineSales[ProductKey] | DimProduct[ProductKey] | Many-to-one (*:1) | Single |
+| FactOnlineSales[StoreKey] | DimStore[StoreKey] | Many-to-one (*:1) | Single |
+| FactOnlineSales[DateKey] | DimDate[DateKey] | Many-to-one (*:1) | Single |
+| DimStore[StoreKey] | DimEmployee[StoreKey] | One-to-many (1:*) | Both |
+
+#### Semantic Model Diagram
+
+The semantic model follows a star schema design with
+a snowflake extension connecting DimStore and DimEmployee.
+
+![Semantic Model](./screenshots/semantic_model.png)
+
+### 4.3 DAX Measures
+
+Created four DAX measures in the `FactOnlineSales` table
+to calculate key business performance indicators (KPIs).
+
+#### Total Sales Amount
+
+```dax
+Total Sales Amount = SUM(FactOnlineSales[SalesAmount])
+```
+
+Calculates the total online sales revenue.
+
+#### Total Sales Transactions
+
+```dax
+Total Sales Transactions = DISTINCTCOUNT(FactOnlineSales[OnlineSalesKey])
+```
+
+Calculates the number of unique online sales records.
+
+#### Total Units Sold
+
+```dax
+Total Units Sold = SUM(FactOnlineSales[SalesQuantity])
+```
+
+Calculates the total quantity of products sold.
+
+#### Total Customers
+
+```dax
+Total Customers = DISTINCTCOUNT(FactOnlineSales[CustomerKey])
+```
+
+Calculates the number of unique customers who made purchases.
+
+All four measures dynamically respond to the filter context
+provided by the Year, Product Category, and Online Store slicers.
+
+### 4.4 Power BI Report Development
+
+Created an interactive Power BI report named `OnlineSalesReport` with a dedicated `Sales Overview` page.
+
+Developed four KPI cards:
+
+- Total Sales Amount
+- Total Sales Transactions
+- Total Units Sold
+- Total Customers
+
+Created three analytical visualizations:
+
+- **Monthly Sales Trend:** Line chart displaying monthly sales performance.
+- **Sales by Product Category:** Horizontal bar chart comparing sales across product categories.
+- **Sales by Online Store:** Horizontal bar chart comparing sales across online stores.
+
+Applied consistent formatting, colors, typography and visual alignment to improve report readability.
+
+### 4.5 Interactive Slicers
+
+Implemented three dropdown slicers:
+
+- Year
+- Product Category
+- Online Store
+
+Restricted the Online Store slicer to the three relevant online stores, excluding physical stores and resellers.
+
+### 4.6 Report Validation
+
+Tested slicer functionality and verified that KPI cards and analytical visualizations responded dynamically to filter selections.
+
+| Filter | Selection | Total Sales Amount |
+|---|---|---:|
+| No filter | All | 1.39B |
+| Year | 2021 | 900.72M |
+| Product Category | Computers | 311.87M |
+| Online Store | North America | 519.31M |
+
+### 4.7 Key Business Insights
+
+- Total online sales reached approximately 1.39 billion.
+- Home Appliances was the highest-performing product category, generating approximately 422 million in sales.
+- North America was the highest-performing online store, generating approximately 519 million in sales.
+- Monthly sales generally remained between 69 million and 80 million after the initial observed month.
+
+### 4.8 Final Dashboard
+
+![Contoso Online Sales Dashboard](./screenshots/sales_overview_dashboard.png)
